@@ -39,10 +39,14 @@ LABEL org.opencontainers.image.source=""
 LABEL org.opencontainers.image.title="rss-to-html"
 LABEL org.opencontainers.image.version="$CI_COMMIT_REF_NAME"
 
-ADD src /opt/rss-to-html
-
-ADD requirements.txt /opt/rss-to-html
-RUN pip install -r /opt/rss-to-html/requirements.txt
-
 WORKDIR /opt/rss-to-html
-ENTRYPOINT [ "python3", "/opt/rss-to-html/rss-to-html.py" ]
+
+# Copy package files
+COPY pyproject.toml requirements.txt ./
+COPY src ./src
+COPY templates ./templates
+
+# Install the package
+RUN pip install --no-cache-dir -e .
+
+ENTRYPOINT [ "python3", "-m", "rss_to_html" ]
