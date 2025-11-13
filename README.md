@@ -8,7 +8,7 @@ A podcast RSS feed to a static HTML website converter.
 Create an appropriate config file, and edit it:
 
 ```bash
-wget https://raw.githubusercontent.com/adrienbricchi/rss-to-html/refs/heads/master/src/application.cfg.dist \
+wget https://raw.githubusercontent.com/adrienbricchi/rss-to-html/refs/heads/master/application.cfg.dist \
     --output-document=application.cfg
 ```
 
@@ -38,10 +38,16 @@ docker run \
 
 Some prerequisites shall be set up:
 
-- Python 3
+- Python 3.8+
 - Pip
 
-Then, the local dependencies:
+Then, install the package:
+
+```bash
+pip install -e .
+```
+
+Or install dependencies directly:
 
 ```bash
 pip install -r requirements.txt
@@ -50,8 +56,13 @@ pip install -r requirements.txt
 Finally, we can run the executable:
 
 ```bash
-cd .src/
-python3 rss-to-html.py
+python3 -m rss_to_html
+```
+
+Or if installed as a package:
+
+```bash
+rss-to-html
 ```
 
 ### Using a GitHub Action
@@ -74,7 +85,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build the HTML file
-        run: python3 /opt/rss-to-html/rss-to-html.py
+        run: python3 -m rss_to_html
 
       - name: Archive the HTML file
         uses: actions/upload-artifact@v4

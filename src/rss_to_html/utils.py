@@ -16,19 +16,21 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 
-from jinja2 import Environment, FileSystemLoader
-import feedparser
-import time
-import requests
-import configparser
+"""Utility functions for RSS-to-HTML converter."""
+
 import re
-import os
-
-
-# <editor-fold desc="Utils">
 
 
 def has_attribute(obj, attr: str) -> bool:
+    """Check if an object has a non-empty attribute.
+
+    Args:
+        obj: The object to check.
+        attr: The attribute name to look for.
+
+    Returns:
+        True if the object has the attribute and it's not None or empty string.
+    """
     if obj is None:
         return False
     if not hasattr(obj, attr):
@@ -39,6 +41,14 @@ def has_attribute(obj, attr: str) -> bool:
 
 
 def sanitize_content(possible_html_content: str) -> str:
+    """Sanitize HTML content, converting plain text to HTML if needed.
+
+    Args:
+        possible_html_content: Content that may or may not contain HTML.
+
+    Returns:
+        Sanitized HTML content with proper formatting.
+    """
     possible_html_content = possible_html_content.strip()
     result = re.search(r"</?\s*[a-z-][^>]*\s*>|(&(?:[\w\d]+|#\d+|#x[a-f\d]+);)", possible_html_content)
     if result is not None:
@@ -46,42 +56,3 @@ def sanitize_content(possible_html_content: str) -> str:
             possible_html_content = possible_html_content[3:-4]
         return possible_html_content.strip()
     return possible_html_content.replace("\n", "<br>")
-
-
-# </editor-fold desc="Utils">
-
-
-# Parse the main config values
-config = configparser.ConfigParser()
-config.read('application.cfg')
-rss_feed_path = config['DEFAULT']['RssFeedPath']
-rss_feed_url = config['SOCIAL']['RssFeedUrl']
-template_path = config['DEFAULT']['TemplatePath']
-output_file = config['DEFAULT']['HtmlFileOutput']
-
-# Fetch the RSS content
-if rss_feed_path != '':
-    rss = feedparser.parse(rss_feed_path)
-else:
-    # TODO: Fix the Python truststore, to fix the logged warning
-    site_request = requests.get(rss_feed_url, verify=False)
-    site_response = site_request.content
-    rss = feedparser.parse(site_response)
-
-# Deploy the template
-template_directory = os.path.dirname(template_path)
-template_name = os.path.basename(template_path)
-environment = Environment(loader=FileSystemLoader(template_directory))
-template = environment.get_template(template_name)
-content = template.render(
-    rss=rss,
-    config=config,
-    has_attribute=has_attribute,
-    sanitize_content=sanitize_content,
-    strftime=time.strftime,
-)
-
-# Write down the result
-with open(output_file, mode="w", encoding="utf-8") as output:
-    output.write(content)
-    print(f"... wrote {output_file}")
